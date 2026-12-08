@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page.description | default: '记录软件架构、源码阅读与性能实验的学习笔记。' | escape }}">
+  <title>{% if page.date %}{{ page.title | escape }} · {% endif %}架构手记 | xs-ym</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f6f0;
+      --white: #fff;
+      --ink: #162923;
+      --muted: #52645b;
+      --rule: #d6ded3;
+      --dark: #142c24;
+      --lime: #d8f57c;
+      --sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.75 var(--sans); }
+    a { color: #26584a; text-underline-offset: .22em; }
+    a:hover { text-decoration-thickness: .15em; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    .shell { width: min(100% - 3rem, 68rem); margin-inline: auto; }
+    .site-header, .site-footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .site-header { padding-block: 1.25rem; }
+    .site-header a, .site-footer a { text-decoration: none; }
+    .site-header a:hover, .site-footer a:hover { text-decoration: underline; }
+    .brand { display: inline-flex; gap: .6rem; align-items: center; color: var(--ink); font-weight: 750; }
+    .brand-mark { width: .9rem; height: .9rem; border: 2px solid currentColor; box-shadow: inset 0 0 0 2px var(--paper); background: #76924d; border-radius: 3px; }
+    .site-header nav, .site-footer { font-size: .9rem; }
+    .site-header nav { display: flex; gap: 1.4rem; }
+    .hero { position: relative; isolation: isolate; display: flex; align-items: center; overflow: hidden; min-height: 23rem; border-radius: 1.25rem; color: var(--white); background: var(--dark); }
+    .hero-copy { position: relative; z-index: 1; padding: clamp(2rem, 6vw, 4.5rem); }
+    .kicker, time { font: .9rem/1.5 var(--mono); }
+    .kicker { margin: 0 0 .8rem; color: var(--lime); letter-spacing: .09em; }
+    .hero h1 { margin: 0; font-size: clamp(2.9rem, 8vw, 6rem); line-height: 1.14; letter-spacing: -.065em; }
+    .hero h1 span { color: var(--lime); }
+    .intro { color: #d7e2da; font-size: clamp(1rem, 2vw, 1.16rem); margin: 1.2rem 0 1.65rem; }
+    .hero-link { display: inline-block; padding: .58rem 1.15rem; border-radius: .5rem; font-weight: 700; color: #1c3023; background: var(--lime); text-decoration: none; }
+    .hero-link:hover { background: #ecffad; }
+    .hero-link:focus-visible { outline-color: var(--lime); }
+    .hero-art { position: absolute; inset: 0 0 0 50%; background: radial-gradient(circle, #a8ce9670 1px, transparent 1.5px) 0 0 / 21px 21px; mask-image: linear-gradient(to right, transparent, #000 19%); }
+    .hero-art::before, .hero-art::after { content: ""; position: absolute; border: 1px solid #9ac48885; }
+    .hero-art::before { top: 32%; left: 32%; width: 35%; height: 38%; border-radius: 1rem; }
+    .hero-art::after { top: 50%; left: 17%; width: 67%; border-width: 1px 0 0; }
+    .hero-art i { position: absolute; z-index: 1; width: clamp(2.5rem, 5vw, 3.9rem); aspect-ratio: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border: 1px solid #a9cf95; border-radius: .65rem; background: #243f2e; }
+    .hero-art i::after { content: ""; width: 42%; aspect-ratio: 1; border: 1px solid #b6dca7; border-radius: .25rem; }
+    .hero-art i:nth-child(1) { top: 50%; left: 18%; }
+    .hero-art i:nth-child(2) { top: 50%; left: 50%; background: var(--lime); }
+    .hero-art i:nth-child(2)::after { border-color: #526633; }
+    .hero-art i:nth-child(3) { top: 32%; left: 67%; }
+    .hero-art i:nth-child(4) { top: 70%; left: 67%; }
+    .archive { margin: 3rem 0 4rem; scroll-margin-top: 1rem; }
+    .archive h2 { margin: 0 0 1.25rem; font-size: 1.55rem; }
+    .article-list { list-style: none; margin: 0; padding: 0; }
+    .article-list li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; padding: 1.5rem 1.65rem; border: 1px solid var(--rule); border-radius: .85rem; background: var(--white); }
+    .article-list li + li { margin-top: .8rem; }
+    time { color: var(--muted); }
+    .article-list time { padding-top: .25rem; }
+    .topic { display: inline-block; border-radius: .35rem; padding: .1rem .5rem; background: #eaf1e1; color: #314839; font-size: .88rem; }
+    .article-list h3 { margin: .45rem 0 0; font-size: clamp(1.15rem, 3.5vw, 1.42rem); }
+    .article-list h3 a { color: var(--ink); text-decoration: none; }
+    .article-list h3 a:hover { text-decoration: underline; }
+    .article-list p { margin: .35rem 0 0; color: var(--muted); }
+    .site-footer { border-top: 1px solid var(--rule); color: var(--muted); padding: 1.25rem 0 2rem; }
+    .note { max-width: 45rem; margin: 2.25rem auto 4rem; }
+    .note h1 { font-size: clamp(2rem, 6vw, 3.55rem); line-height: 1.2; letter-spacing: -.045em; margin: .85rem 0; }
+    .note-meta { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+    .note-description { color: var(--muted); margin: .75rem 0 1.5rem; font-size: 1.12rem; }
+    .note-body { border-top: 1px solid var(--rule); padding-top: 1.25rem; overflow-wrap: anywhere; }
+    .note-body h2 { font-size: 1.4rem; margin: 2rem 0 .55rem; }
+    .note-body img { display: block; max-width: 100%; height: auto; }
+    .note-body pre { padding: 1rem; overflow-x: auto; }
+    .note-body pre, .note-body code { background: #e8ede4; border-radius: .25rem; }
+    .note-body :not(pre) > code { padding: .12em .25em; }
+    .note-body blockquote { margin: 1.25rem 0; border-left: .2rem solid #76924d; padding-left: 1rem; color: var(--muted); }
+    @media (max-width: 46rem) {
+      .hero-art { inset: 0 0 0 60%; opacity: .45; }
+      .hero { min-height: 19rem; }
+    }
+    @media (max-width: 34rem) {
+      .shell { width: calc(100% - 2rem); }
+      .hero-art { display: none; }
+      .article-list li { grid-template-columns: 1fr; gap: .5rem; padding: 1.1rem; }
+      .article-list time { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark" aria-hidden="true"></span>架构手记</a>
+    <nav aria-label="主导航">
+      <a href="{{ '/' | relative_url }}#articles">文章</a>
+      <a href="https://github.com/xs-ym">GitHub</a>
+    </nav>
+  </header>
+  <main class="shell">
+    {% if page.date %}
+    <article class="note">
+      <header>
+        <div class="note-meta">
+          <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time>
+          {% if page.topic %}<span class="topic">{{ page.topic | escape }}</span>{% endif %}
+        </div>
+        <h1>{{ page.title | escape }}</h1>
+        {% if page.description %}<p class="note-description">{{ page.description | escape }}</p>{% endif %}
+      </header>
+      <div class="note-body">{{ content }}</div>
+      <p><a href="{{ '/' | relative_url }}#articles">返回文章列表</a></p>
+    </article>
+    {% else %}
+    {{ content }}
+    {% endif %}
+  </main>
+  <footer class="site-footer shell">
+    <span>© {{ 'now' | date: '%Y' }} xs-ym</span>
+    <a href="https://github.com/xs-ym/xs-ym.github.io">网站源码</a>
+  </footer>
+</body>
+</html>
