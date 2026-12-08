@@ -1,0 +1,33 @@
+---
+layout: journal
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="kicker">XS-YM / 学习日志</p>
+    <h1 id="hero-title">架构手记<span>。</span></h1>
+    <p class="intro">记录软件架构的学习过程，以及每个设计选择的代价。</p>
+    <a class="hero-link" href="#articles">阅读文章</a>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <i></i><i></i><i></i><i></i>
+  </div>
+</section>
+<section class="archive" id="articles" aria-labelledby="articles-title">
+  <h2 id="articles-title">最近文章</h2>
+  {% if site.posts.size > 0 %}
+  <ul class="article-list">
+    {% for post in site.posts %}
+    <li>
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time>
+      <div>
+        {% if post.topic %}<span class="topic">{{ post.topic | escape }}</span>{% endif %}
+        <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+        {% if post.description %}<p>{{ post.description | escape }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>文章即将发布。</p>
+  {% endif %}
+</section>
